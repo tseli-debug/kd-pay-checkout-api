@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'checkout_url' => env('KD_PAY_CHECKOUT_URL', 'http://localhost:3000'),
+    'checkout_url' => env('KD_PAY_CHECKOUT_URL', env('APP_URL', 'http://localhost')),
     'token_lifetime_minutes' => 60,
     'currency' => 'LSL',
     'supported_currencies' => ['LSL', 'USD'],
