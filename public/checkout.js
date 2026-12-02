@@ -1,7 +1,14 @@
 (() => {
     const api = document.body.dataset.checkoutApi;
     const $ = (id) => document.getElementById(id);
-    const rules = { mpesa: { currency: 'LSL', phone: true, initials: 'M', label: 'Mobile money' }, paypal: { currency: 'USD', phone: false, initials: 'P', label: 'PayPal' } };
+    const rules = {
+        mpesa: { currency: 'LSL', phone: true, initials: 'M', label: 'Mobile money', logo: document.body.dataset.logoMpesa },
+        airtel_money: { currency: null, phone: true, initials: 'A', label: 'Mobile money' },
+        mtn_momo: { currency: null, phone: true, initials: 'M', label: 'Mobile money', logo: document.body.dataset.logoMtnMomo },
+        orange_money: { currency: null, phone: true, initials: 'O', label: 'Mobile money', logo: document.body.dataset.logoOrangeMoney },
+        ecocash: { currency: null, phone: true, initials: 'E', label: 'Mobile money' },
+        paypal: { currency: 'USD', phone: false, initials: 'P', label: 'PayPal' },
+    };
     let checkout;
     let selected;
     let submitting = false;
@@ -17,9 +24,7 @@
         return `${currency} ${Number(amount).toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
 
-    function selectMethod(method) {
-        if (submitting || requestFinished) return;
-        const rule = rules[method.code];
+    function clearSelectedMethod() {
         selected = null;
         $('pay-button').disabled = true;
         $('phone-field').hidden = true;
@@ -28,11 +33,19 @@
             button.classList.remove('selected');
             button.setAttribute('aria-pressed', 'false');
         });
+    }
+
+    function selectMethod(method) {
+        if (!method.available || submitting || requestFinished) return;
+        const rule = rules[method.code];
+
+        clearSelectedMethod();
+
         if (!rule) {
             notice('This payment method is not supported by this checkout yet.');
             return;
         }
-        if (rule.currency !== checkout.currency) {
+        if (rule.currency !== null && rule.currency !== checkout.currency) {
             notice(`${method.name} requires ${rule.currency}. Please ask the merchant to change the order currency to ${rule.currency}.`);
             return;
         }
@@ -47,6 +60,86 @@
         $('pay-button').disabled = false;
         $('pay-button').textContent = selected === 'paypal' ? 'Continue to PayPal' : 'Continue to payment';
         notice('');
+    }
+
+    function createMethodButton(method) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'method';
+        button.dataset.code = method.code;
+        button.disabled = !method.available;
+        button.setAttribute('aria-pressed', 'false');
+
+        const icon = document.createElement('span');
+        icon.className = `method-icon ${method.code === 'mpesa' ? 'mpesa' : method.code === 'paypal' ? 'paypal' : ''}`;
+        if (rules[method.code]?.logo) {
+            icon.classList.add('has-logo');
+            const logo = document.createElement('img');
+            logo.src = rules[method.code].logo;
+            logo.alt = '';
+            icon.append(logo);
+        } else {
+            icon.textContent = rules[method.code]?.initials || method.name.charAt(0);
+        }
+
+        const name = document.createElement('strong');
+        name.textContent = method.name;
+
+        const detail = document.createElement('small');
+        detail.textContent = method.available ? (rules[method.code]?.label || 'Payment method') : 'Unavailable';
+
+        button.append(icon, name, detail);
+        button.addEventListener('click', () => selectMethod(method));
+
+        return button;
+    }
+
+    function renderMethods(container, methods) {
+        container.replaceChildren(...methods.map(createMethodButton));
+    }
+
+    function renderMobileMoneyMethods(countryCode) {
+        clearSelectedMethod();
+        notice('');
+
+        const methods = checkout.payment_methods.filter((method) => method.type === 'mobile_money'
+            && method.country?.code === countryCode);
+
+        renderMethods($('mobile-methods'), methods);
+        $('mobile-money-help').hidden = methods.length > 0;
+
+        if (methods.length === 0) {
+            $('mobile-money-help').textContent = 'No mobile-money methods are listed for this country.';
+            $('mobile-money-help').hidden = false;
+        }
+    }
+
+    function renderCountries(countries) {
+        const country = $('country');
+        country.replaceChildren(new Option('Select your country', ''));
+
+        countries.forEach((availableCountry) => {
+            country.add(new Option(availableCountry.name, availableCountry.code));
+        });
+
+        const hasMobileMoneyCountries = countries.length > 0;
+        $('country-field').hidden = !hasMobileMoneyCountries;
+        $('mobile-money-section').hidden = !hasMobileMoneyCountries;
+        country.disabled = !hasMobileMoneyCountries;
+
+        if (hasMobileMoneyCountries) {
+            country.addEventListener('change', () => {
+                if (country.value === '') {
+                    clearSelectedMethod();
+                    $('mobile-methods').replaceChildren();
+                    $('mobile-money-help').textContent = 'Select a country to see its mobile-money methods.';
+                    $('mobile-money-help').hidden = false;
+                    return;
+                }
+
+                renderMobileMoneyMethods(country.value);
+            });
+        }
     }
 
     async function loadCheckout() {
@@ -64,26 +157,18 @@
             $('total').textContent = fixedAmount ? formatMoney(checkout.amount, checkout.currency) : 'Enter an amount';
             $('amount-field').hidden = fixedAmount;
             $('amount').required = !fixedAmount;
-            const methods = checkout.payment_methods.filter((method) => method.available);
-            methods.forEach((method) => {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'method';
-                button.dataset.code = method.code;
-                button.setAttribute('aria-pressed', 'false');
-                const icon = document.createElement('span');
-                icon.className = `method-icon ${method.code === 'mpesa' ? 'mpesa' : method.code === 'paypal' ? 'paypal' : ''}`;
-                icon.textContent = rules[method.code]?.initials || method.name.charAt(0);
-                const name = document.createElement('strong');
-                name.textContent = method.name;
-                const detail = document.createElement('small');
-                detail.textContent = rules[method.code]?.label || 'Payment method';
-                button.append(icon, name, detail);
-                button.addEventListener('click', () => selectMethod(method));
-                $('methods').append(button);
-            });
-            if (methods.length === 0) notice('No payment methods are currently enabled. Please contact the merchant.');
-            else $('payment-form').hidden = false;
+            const mobileMoneyCountries = checkout.mobile_money_countries || [];
+            const otherMethods = checkout.payment_methods.filter((method) => method.type !== 'mobile_money');
+
+            renderCountries(mobileMoneyCountries);
+            renderMethods($('other-methods'), otherMethods);
+            $('other-methods-section').hidden = otherMethods.length === 0;
+
+            if (mobileMoneyCountries.length === 0 && otherMethods.length === 0) {
+                notice('No payment methods are currently enabled. Please contact the merchant.');
+            } else {
+                $('payment-form').hidden = false;
+            }
             if (new URLSearchParams(location.search).has('payment_status')) notice('You have returned from your payment provider. Contact the merchant if you need confirmation.', 'info');
         } catch (error) {
             $('summary-title').textContent = 'Checkout unavailable';

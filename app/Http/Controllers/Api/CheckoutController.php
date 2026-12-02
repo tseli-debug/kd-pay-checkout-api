@@ -16,9 +16,7 @@ use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
 {
-    public function __construct(private readonly PayPalGateway $paypal)
-    {
-    }
+    public function __construct(private readonly PayPalGateway $paypal) {}
 
     public function show(string $publicId): JsonResponse
     {
@@ -35,6 +33,16 @@ class CheckoutController extends Controller
             return response()->json(['message' => 'This payment link has expired.'], 410);
         }
 
+        $paymentMethods = collect(config('kdpay.providers'))
+            ->map(fn (array $provider, string $code) => [
+                'code' => $code,
+                'name' => $provider['name'],
+                'available' => $provider['enabled'],
+                'type' => $provider['type'] ?? 'online',
+                'country' => $provider['country'] ?? null,
+            ])
+            ->values();
+
         return response()->json([
             'data' => [
                 'id' => $link->public_id,
@@ -46,13 +54,8 @@ class CheckoutController extends Controller
                 'amount' => $link->amount,
                 'currency' => $link->currency,
                 'expires_at' => $link->expires_at?->toISOString(),
-                'payment_methods' => collect(config('kdpay.providers'))
-                    ->map(fn (array $provider, string $code) => [
-                        'code' => $code,
-                        'name' => $provider['name'],
-                        'available' => $provider['enabled'],
-                    ])
-                    ->values(),
+                'mobile_money_countries' => config('kdpay.mobile_money_countries'),
+                'payment_methods' => $paymentMethods,
             ],
         ]);
     }
@@ -93,7 +96,7 @@ class CheckoutController extends Controller
             ], 503);
         }
 
-        if (!config('kdpay.mpesa.enabled')) {
+        if (! config('kdpay.mpesa.enabled')) {
             return response()->json([
                 'code' => 'payment_provider_unavailable',
                 'message' => 'M-Pesa sandbox is not enabled yet.',
@@ -157,7 +160,7 @@ class CheckoutController extends Controller
             ], 502);
         }
 
-        if (!$sessionResponse->successful() || $sessionResponse->json('output_ResponseCode') !== 'INS-0') {
+        if (! $sessionResponse->successful() || $sessionResponse->json('output_ResponseCode') !== 'INS-0') {
             Log::warning('M-Pesa session-key request rejected.', [
                 'status' => $sessionResponse->status(),
                 'environment' => $environment,
@@ -171,7 +174,7 @@ class CheckoutController extends Controller
         }
 
         $sessionKey = $sessionResponse->json('output_SessionID');
-        if (!is_string($sessionKey) || $sessionKey === '') {
+        if (! is_string($sessionKey) || $sessionKey === '') {
             return response()->json([
                 'code' => 'mpesa_session_key_failed',
                 'message' => 'M-Pesa did not return a session key.',
@@ -232,7 +235,7 @@ class CheckoutController extends Controller
         }
 
         $paymentBody = $paymentResponse->json();
-        if (!$paymentResponse->successful() || ($paymentBody['output_ResponseCode'] ?? null) !== 'INS-0') {
+        if (! $paymentResponse->successful() || ($paymentBody['output_ResponseCode'] ?? null) !== 'INS-0') {
             $transaction->update(['status' => 'failed']);
 
             return response()->json([
@@ -270,7 +273,7 @@ class CheckoutController extends Controller
         $orderId = $request->query('token');
         $link = PaymentLink::query()->where('public_id', $publicId)->first();
 
-        if (!is_string($reference) || !is_string($orderId) || $link === null) {
+        if (! is_string($reference) || ! is_string($orderId) || $link === null) {
             return response()->json(['message' => 'The PayPal return could not be matched to a checkout.'], 404);
         }
 
@@ -288,7 +291,7 @@ class CheckoutController extends Controller
             return $this->paypalRedirect($link, 'success', $reference);
         }
 
-        if (!$this->paypal->isConfigured()) {
+        if (! $this->paypal->isConfigured()) {
             return $this->paypalRedirect($link, 'failed', $reference);
         }
 
@@ -305,13 +308,13 @@ class CheckoutController extends Controller
         $captureMatchesTransaction = $captureResponse !== null
             && $this->paypal->hasCompletedCapture($captureResponse, $transaction, $orderId);
 
-        if (!$captureMatchesTransaction) {
+        if (! $captureMatchesTransaction) {
             $orderResponse = $this->paypal->getOrder($accessToken, $orderId);
             $captureMatchesTransaction = $orderResponse !== null
                 && $this->paypal->hasCompletedCapture($orderResponse, $transaction, $orderId);
         }
 
-        if (!$captureMatchesTransaction) {
+        if (! $captureMatchesTransaction) {
             Log::warning('PayPal capture was not completed for the expected amount.', [
                 'transaction_reference' => $reference,
                 'order_id' => $orderId,
@@ -334,7 +337,7 @@ class CheckoutController extends Controller
         $orderId = $request->query('token');
         $link = PaymentLink::query()->where('public_id', $publicId)->first();
 
-        if (!is_string($reference) || !is_string($orderId) || $link === null) {
+        if (! is_string($reference) || ! is_string($orderId) || $link === null) {
             return response()->json(['message' => 'The PayPal cancellation could not be matched to a checkout.'], 404);
         }
 
@@ -357,7 +360,7 @@ class CheckoutController extends Controller
 
     private function initiatePaypal(PaymentLink $link, float $amount): JsonResponse
     {
-        if (!config('kdpay.paypal.enabled')) {
+        if (! config('kdpay.paypal.enabled')) {
             return response()->json([
                 'code' => 'payment_provider_unavailable',
                 'message' => 'PayPal is not enabled.',
@@ -371,7 +374,7 @@ class CheckoutController extends Controller
             ], 422);
         }
 
-        if (!$this->paypal->isConfigured()) {
+        if (! $this->paypal->isConfigured()) {
             return response()->json([
                 'code' => 'payment_provider_unavailable',
                 'message' => 'PayPal integration configuration is incomplete.',
@@ -432,7 +435,7 @@ class CheckoutController extends Controller
         $approvalUrl = collect($orderResponse->json('links', []))
             ->first(fn (array $link) => in_array($link['rel'] ?? null, ['approve', 'payer-action'], true))['href'] ?? null;
 
-        if (!$orderResponse->successful() || !is_string($orderId) || !is_string($approvalUrl)) {
+        if (! $orderResponse->successful() || ! is_string($orderId) || ! is_string($approvalUrl)) {
             $transaction->update(['status' => 'failed']);
 
             Log::warning('PayPal rejected the order request.', [
@@ -512,6 +515,6 @@ class CheckoutController extends Controller
 
         return "-----BEGIN PUBLIC KEY-----\n"
             .chunk_split($body, 64, "\n")
-            ."-----END PUBLIC KEY-----";
+            .'-----END PUBLIC KEY-----';
     }
 }

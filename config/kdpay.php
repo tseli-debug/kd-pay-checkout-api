@@ -5,6 +5,12 @@ return [
     'token_lifetime_minutes' => 60,
     'currency' => 'LSL',
     'supported_currencies' => ['LSL', 'USD'],
+    'mobile_money_countries' => [
+        ['code' => 'LS', 'name' => 'Lesotho'],
+        ['code' => 'KE', 'name' => 'Kenya'],
+        ['code' => 'ZA', 'name' => 'South Africa'],
+        ['code' => 'BW', 'name' => 'Botswana'],
+    ],
     'mpesa' => [
         'enabled' => env('MPESA_ENABLED', false),
         'environment' => env('MPESA_ENVIRONMENT', 'sandbox'),
@@ -25,14 +31,52 @@ return [
         'mpesa' => [
             'name' => 'M-Pesa',
             'enabled' => env('MPESA_ENABLED', false),
+            'type' => 'mobile_money',
+            'country' => [
+                'code' => 'LS',
+                'name' => 'Lesotho',
+            ],
+        ],
+        'airtel_money' => [
+            'name' => 'Airtel Money',
+            'enabled' => false,
+            'type' => 'mobile_money',
+            'country' => [
+                'code' => 'KE',
+                'name' => 'Kenya',
+            ],
+        ],
+        'mtn_momo' => [
+            'name' => 'MTN MoMo',
+            'enabled' => false,
+            'type' => 'mobile_money',
+            'country' => [
+                'code' => 'ZA',
+                'name' => 'South Africa',
+            ],
+        ],
+        'orange_money' => [
+            'name' => 'Orange Money',
+            'enabled' => false,
+            'type' => 'mobile_money',
+            'country' => [
+                'code' => 'BW',
+                'name' => 'Botswana',
+            ],
         ],
         'paypal' => [
             'name' => 'PayPal',
             'enabled' => env('PAYPAL_ENABLED', env('PAYMENT_PROVIDER') === 'paypal'),
+            'type' => 'online',
         ],
         'ecocash' => [
             'name' => 'EcoCash',
             'enabled' => false,
+            'type' => 'mobile_money',
+            'country' => [
+                'code' => 'ZW',
+                'name' => 'Zimbabwe',
+            ],
         ],
     ],
 ];

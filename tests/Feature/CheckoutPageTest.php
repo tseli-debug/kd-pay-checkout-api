@@ -18,6 +18,8 @@ class CheckoutPageTest extends TestCase
         $this->get('/9dc55026-1dbf-48b1-8229-aebbac2b52d2')
             ->assertOk()
             ->assertSee('Choose how to pay')
+            ->assertSee('Select your country')
+            ->assertSee('id="mobile-methods"', false)
             ->assertSee('/api/v1/checkout/9dc55026-1dbf-48b1-8229-aebbac2b52d2');
     }
 

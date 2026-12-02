@@ -123,6 +123,85 @@ class PaymentApiTest extends TestCase
         $this->assertDatabaseCount('payment_transactions', 0);
     }
 
+    public function test_checkout_lists_the_four_supported_countries_and_provider_countries(): void
+    {
+        $merchant = User::factory()->create(['business_name' => 'TechHive Store']);
+        $link = $merchant->paymentLinks()->create([
+            'public_id' => (string) Str::uuid(),
+            'title' => 'Wireless Earbuds Pro',
+            'amount' => '1299.00',
+            'currency' => 'LSL',
+            'status' => 'active',
+        ]);
+        config()->set('kdpay.providers', [
+            'mpesa' => [
+                'name' => 'M-Pesa',
+                'enabled' => true,
+                'type' => 'mobile_money',
+                'country' => ['code' => 'LS', 'name' => 'Lesotho'],
+            ],
+            'ecocash' => [
+                'name' => 'EcoCash',
+                'enabled' => true,
+                'type' => 'mobile_money',
+                'country' => ['code' => 'ZW', 'name' => 'Zimbabwe'],
+            ],
+            'paypal' => [
+                'name' => 'PayPal',
+                'enabled' => true,
+                'type' => 'online',
+            ],
+        ]);
+
+        $this->getJson('/api/v1/checkout/'.$link->public_id)
+            ->assertOk()
+            ->assertJsonPath('data.mobile_money_countries', [
+                ['code' => 'LS', 'name' => 'Lesotho'],
+                ['code' => 'KE', 'name' => 'Kenya'],
+                ['code' => 'ZA', 'name' => 'South Africa'],
+                ['code' => 'BW', 'name' => 'Botswana'],
+            ])
+            ->assertJsonPath('data.payment_methods.0.type', 'mobile_money')
+            ->assertJsonPath('data.payment_methods.0.country.code', 'LS')
+            ->assertJsonPath('data.payment_methods.1.country.code', 'ZW')
+            ->assertJsonPath('data.payment_methods.2.type', 'online');
+    }
+
+    public function test_checkout_reports_new_mobile_money_providers_as_unavailable_in_their_countries(): void
+    {
+        $merchant = User::factory()->create();
+        $link = $merchant->paymentLinks()->create([
+            'public_id' => (string) Str::uuid(),
+            'title' => 'Test payment',
+            'currency' => 'LSL',
+            'status' => 'active',
+        ]);
+
+        $this->getJson('/api/v1/checkout/'.$link->public_id)
+            ->assertOk()
+            ->assertJsonFragment([
+                'code' => 'airtel_money',
+                'name' => 'Airtel Money',
+                'available' => false,
+                'type' => 'mobile_money',
+                'country' => ['code' => 'KE', 'name' => 'Kenya'],
+            ])
+            ->assertJsonFragment([
+                'code' => 'mtn_momo',
+                'name' => 'MTN MoMo',
+                'available' => false,
+                'type' => 'mobile_money',
+                'country' => ['code' => 'ZA', 'name' => 'South Africa'],
+            ])
+            ->assertJsonFragment([
+                'code' => 'orange_money',
+                'name' => 'Orange Money',
+                'available' => false,
+                'type' => 'mobile_money',
+                'country' => ['code' => 'BW', 'name' => 'Botswana'],
+            ]);
+    }
+
     public function test_checkout_reports_when_mpesa_rejects_session_key_request(): void
     {
         $merchant = User::factory()->create(['business_name' => 'TechHive Store']);
