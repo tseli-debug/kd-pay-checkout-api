@@ -31,7 +31,7 @@ class MerchantPortalTest extends TestCase
 
     public function test_registration_and_password_reset_are_accessible_from_login(): void
     {
-        $this->get('/login')->assertOk()->assertSee(route('register'))->assertSee(route('password.request'));
+        $this->get('/login')->assertOk()->assertSee(route('developer.register'))->assertSee(route('password.request'));
         $this->get('/register')->assertOk()->assertSee('Create account');
         $this->get('/forgot-password')->assertOk()->assertSee('Send reset link');
     }
@@ -52,13 +52,14 @@ class MerchantPortalTest extends TestCase
             'password' => 'a-strong-password',
             'password_confirmation' => 'a-strong-password',
             'is_active' => false,
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('developer.credentials'));
 
         $merchant = User::query()->where('email', 'jane@example.test')->firstOrFail();
         $this->assertAuthenticatedAs($merchant);
         $this->assertTrue($merchant->is_active);
         $this->assertSame('Jane Store', $merchant->business_name);
         $this->assertTrue(Hash::check('a-strong-password', $merchant->password));
+        $this->assertSame(1, $merchant->apiClients()->count());
         $this->get('/dashboard')->assertOk();
     }
 
@@ -109,7 +110,7 @@ class MerchantPortalTest extends TestCase
         $merchant = User::factory()->create(['password' => Hash::make('secret-password'), 'is_active' => true]);
 
         $this->post('/login', ['email' => strtoupper($merchant->email), 'password' => 'secret-password'])
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('developer.dashboard'));
 
         $this->assertAuthenticatedAs($merchant);
     }
@@ -151,7 +152,7 @@ class MerchantPortalTest extends TestCase
 
         $this->actingAs($merchant)->post('/payment-links', [
             'title' => 'Example payment', 'amount' => '12.50', 'currency' => 'LSL',
-        ])->assertRedirect(route('merchant.links'));
+        ])->assertRedirect(route('developer.links'));
 
         $this->assertDatabaseHas('payment_links', [
             'merchant_id' => $merchant->id, 'title' => 'Example payment', 'amount' => '12.50', 'status' => 'active',
@@ -164,7 +165,7 @@ class MerchantPortalTest extends TestCase
 
         $this->actingAs($merchant)->patch('/settings', [
             'name' => 'Updated Name', 'business_name' => 'Updated Business', 'phone' => '+26658123456',
-        ])->assertRedirect(route('merchant.settings'));
+        ])->assertRedirect(route('developer.settings'));
 
         $this->assertDatabaseHas('users', [
             'id' => $merchant->id, 'name' => 'Updated Name', 'business_name' => 'Updated Business', 'phone' => '+26658123456',

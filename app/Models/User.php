@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -17,17 +18,27 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public function apiClients(): \Illuminate\Database\Eloquent\Relations\HasMany
+    protected $attributes = [
+        'role' => 'developer',
+        'is_active' => true,
+    ];
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function apiClients(): HasMany
     {
         return $this->hasMany(ApiClient::class, 'merchant_id');
     }
 
-    public function paymentLinks(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function paymentLinks(): HasMany
     {
         return $this->hasMany(PaymentLink::class, 'merchant_id');
     }
 
-    public function transactions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function transactions(): HasMany
     {
         return $this->hasMany(PaymentTransaction::class, 'merchant_id');
     }

@@ -4,13 +4,18 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class MerchantPortalController extends Controller
 {
-    public function dashboard(Request $request): View
+    public function dashboard(Request $request, AdminDashboardController $adminDashboard): View|Response
     {
+        if ($request->user()->isAdmin()) {
+            return $adminDashboard->index($request);
+        }
+
         $merchant = $request->user();
 
         return view('merchant.dashboard', [
@@ -23,7 +28,7 @@ class MerchantPortalController extends Controller
     public function transactions(Request $request): View
     {
         $filters = $request->validate([
-            'status' => ['nullable', 'in:initiated,completed,paid,failed,cancelled'],
+            'status' => ['nullable', 'in:initiated,completed,paid,failed,cancelled,refunded,reversed'],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
         $transactions = $request->user()->transactions();
@@ -74,7 +79,7 @@ class MerchantPortalController extends Controller
             'status' => 'active',
         ]);
 
-        return redirect()->route('merchant.links')->with('status', 'Payment link created.');
+        return redirect()->route('developer.links')->with('status', 'Payment link created.');
     }
 
     public function settings(): View
@@ -92,7 +97,7 @@ class MerchantPortalController extends Controller
 
         $request->user()->update($validated);
 
-        return redirect()->route('merchant.settings')->with('status', 'Account details updated.');
+        return redirect()->route('developer.settings')->with('status', 'Account details updated.');
     }
 
     public function withdrawals(): View

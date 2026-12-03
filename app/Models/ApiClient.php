@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ApiClient extends Model
 {
+    protected $hidden = ['client_secret_hash'];
+
     protected $fillable = [
         'merchant_id',
         'client_id',

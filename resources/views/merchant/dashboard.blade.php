@@ -7,7 +7,7 @@
     <article class="stat-card"><span class="card-label">Transactions</span><strong>{{ $transactionCount }}</strong></article>
     <article class="stat-card"><span class="card-label">Available balance</span><strong>Unavailable</strong><small>Settlement is not configured.</small></article>
 </section>
-<section class="all-transactions-card"><div class="dashboard-heading"><h2>Recent transactions</h2><a href="{{ route('merchant.transactions') }}">View all</a></div>
+<section class="all-transactions-card"><div class="dashboard-heading"><h2>Recent transactions</h2><a href="{{ route('developer.transactions') }}">View all</a></div>
 <div class="transaction-table-wrap"><table class="transaction-table"><thead><tr><th>Reference</th><th>Provider</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead><tbody>
 @forelse ($transactions as $transaction)
 <tr><td>{{ $transaction->reference }}</td><td>{{ $transaction->provider }}</td><td>{{ $transaction->currency }} {{ $transaction->amount }}</td><td>{{ $transaction->created_at->format('Y-m-d') }}</td><td>{{ $transaction->status }}</td></tr>

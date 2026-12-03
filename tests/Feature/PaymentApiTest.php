@@ -226,6 +226,8 @@ class PaymentApiTest extends TestCase
             'kdpay.mpesa.api_key' => 'test-api-key',
             'kdpay.mpesa.public_key' => $publicKey,
             'kdpay.mpesa.service_provider_code' => '171717',
+            'kdpay.mpesa.callback_url' => 'https://example.test/api/v1/webhooks/mpesa',
+            'kdpay.mpesa.callback_token' => 'test-callback-token',
         ]);
 
         Http::fake([

@@ -3,6 +3,7 @@
 return [
     'checkout_url' => env('KD_PAY_CHECKOUT_URL', env('APP_URL', 'http://localhost')),
     'token_lifetime_minutes' => 60,
+    'admin_setup_key' => env('KD_PAY_ADMIN_SETUP_KEY'),
     'currency' => 'LSL',
     'supported_currencies' => ['LSL', 'USD'],
     'mobile_money_countries' => [
