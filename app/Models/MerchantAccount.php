@@ -13,6 +13,13 @@ class MerchantAccount extends Model
     /** @use HasFactory<MerchantAccountFactory> */
     use HasFactory;
 
+    public const SUPPORTED_COUNTRIES = [
+        'LS' => ['name' => 'Lesotho', 'currency' => 'LSL', 'providers' => ['mpesa']],
+        'KE' => ['name' => 'Kenya', 'currency' => 'KES', 'providers' => ['airtel_money']],
+        'ZA' => ['name' => 'South Africa', 'currency' => 'ZAR', 'providers' => ['mtn_momo']],
+        'BW' => ['name' => 'Botswana', 'currency' => 'BWP', 'providers' => ['orange_money']],
+    ];
+
     protected $attributes = ['is_active' => true];
 
     protected $fillable = ['name', 'country_code', 'provider', 'short_code', 'currency'];

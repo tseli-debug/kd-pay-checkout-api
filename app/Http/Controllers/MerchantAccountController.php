@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MerchantAccount;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ class MerchantAccountController extends Controller
     {
         return view('merchant.merchant-accounts', [
             'accounts' => $request->user()->merchantAccounts()->latest()->get(),
-            'countries' => config('kdpay.merchant_account_countries'),
+            'countries' => config('kdpay.merchant_account_countries') ?: MerchantAccount::SUPPORTED_COUNTRIES,
             'providers' => config('kdpay.providers'),
         ]);
     }
@@ -26,7 +27,7 @@ class MerchantAccountController extends Controller
             $request->merge(['short_code' => trim($request->input('short_code'))]);
         }
 
-        $countries = config('kdpay.merchant_account_countries');
+        $countries = config('kdpay.merchant_account_countries') ?: MerchantAccount::SUPPORTED_COUNTRIES;
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'country_code' => ['required', Rule::in(array_keys($countries))],

@@ -14,7 +14,7 @@ class AdminMerchantAccountController extends Controller
         return view('merchant.admin-merchant-accounts', [
             'accounts' => MerchantAccount::query()->with('merchant')->latest()->paginate(25),
             'providers' => config('kdpay.providers'),
-            'countries' => config('kdpay.merchant_account_countries'),
+            'countries' => config('kdpay.merchant_account_countries') ?: MerchantAccount::SUPPORTED_COUNTRIES,
         ]);
     }
 

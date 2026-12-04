@@ -14,6 +14,30 @@ class MerchantAccountTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_merchant_account_pages_and_registration_work_with_an_old_config_cache(): void
+    {
+        config()->set('kdpay.merchant_account_countries', null);
+        $developer = User::factory()->create();
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($developer)->get(route('developer.merchant-accounts'))
+            ->assertOk()->assertSee('Lesotho')->assertSee('Kenya')
+            ->assertSee('South Africa')->assertSee('Botswana');
+
+        $this->post(route('developer.merchant-accounts.store'), [
+            'name' => 'Kenya store',
+            'country_code' => 'KE',
+            'provider' => 'airtel_money',
+            'short_code' => '654321',
+        ])->assertRedirect(route('developer.merchant-accounts'));
+
+        $this->assertDatabaseHas('merchant_accounts', [
+            'merchant_id' => $developer->id, 'name' => 'Kenya store', 'currency' => 'KES',
+        ]);
+        $this->actingAs($admin)->get(route('admin.merchant-accounts'))
+            ->assertOk()->assertSee('Kenya store');
+    }
+
     public function test_developer_registers_multiple_accounts_with_country_currency_and_pending_status(): void
     {
         $developer = User::factory()->create();
