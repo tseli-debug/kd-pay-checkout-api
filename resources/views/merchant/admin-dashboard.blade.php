@@ -14,11 +14,11 @@
 </section>
 <section class="all-transactions-card"><div class="dashboard-heading"><h2>Transactions</h2></div>
 <form class="transaction-filters" method="get" action="{{ route('admin.dashboard') }}"><label class="filter-field"><span>Developer</span><select name="merchant_id"><option value="">All developers</option>@foreach ($merchants as $merchant)<option value="{{ $merchant->id }}" @selected((string) request('merchant_id') === (string) $merchant->id)>{{ $merchant->business_name ?: $merchant->name }}</option>@endforeach</select></label><label class="filter-field"><span>Status</span><select name="status"><option value="">All statuses</option>@foreach (['initiated', 'completed', 'paid', 'failed', 'cancelled', 'refunded', 'reversed'] as $status)<option value="{{ $status }}" @selected(request('status') === $status)>{{ ucfirst($status) }}</option>@endforeach</select></label><button class="apply-filters" type="submit">Apply</button></form>
-<div class="transaction-table-wrap"><table class="transaction-table"><thead><tr><th>Reference</th><th>Developer</th><th>Provider</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
+<div class="transaction-table-wrap"><table class="transaction-table"><thead><tr><th>Reference</th><th>Developer</th><th>Merchant account</th><th>Provider</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
 @forelse ($transactions as $transaction)
-<tr><td>{{ $transaction->reference }}</td><td>{{ $transaction->merchant?->business_name ?: $transaction->merchant?->name }}</td><td>{{ $transaction->provider }}</td><td>{{ $transaction->currency }} {{ $transaction->amount }}</td><td>{{ $transaction->status }}</td><td>{{ $transaction->created_at->format('Y-m-d') }}</td></tr>
+<tr><td>{{ $transaction->reference }}</td><td>{{ $transaction->merchant?->business_name ?: $transaction->merchant?->name }}</td><td>{{ $transaction->merchantAccount?->name ?? 'Legacy link' }}</td><td>{{ $transaction->provider }}</td><td>{{ $transaction->currency }} {{ $transaction->amount }}</td><td>{{ $transaction->status }}</td><td>{{ $transaction->created_at->format('Y-m-d') }}</td></tr>
 @empty
-<tr><td colspan="6">No transactions found.</td></tr>
+<tr><td colspan="7">No transactions found.</td></tr>
 @endforelse
 </tbody></table></div>{{ $transactions->links() }}</section>
 <section class="all-transactions-card"><div class="dashboard-heading"><h2>Developers</h2></div><div class="transaction-table-wrap"><table class="transaction-table"><thead><tr><th>Business</th><th>Email</th><th>Payment links</th><th>Transactions</th><th>State</th></tr></thead><tbody>
@@ -28,11 +28,11 @@
 <tr><td colspan="5">No developer accounts yet.</td></tr>
 @endforelse
 </tbody></table></div></section>
-<section class="all-transactions-card"><div class="dashboard-heading"><h2>Recent payment links</h2><a href="{{ route('admin.links') }}">View all</a></div><div class="transaction-table-wrap"><table class="transaction-table"><thead><tr><th>Title</th><th>Developer</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+<section class="all-transactions-card"><div class="dashboard-heading"><h2>Recent payment links</h2><a href="{{ route('admin.links') }}">View all</a></div><div class="transaction-table-wrap"><table class="transaction-table"><thead><tr><th>Title</th><th>Developer</th><th>Merchant account</th><th>Amount</th><th>Status</th></tr></thead><tbody>
 @forelse ($recentLinks as $link)
-<tr><td>{{ $link->title }}</td><td>{{ $link->merchant?->business_name ?: $link->merchant?->name }}</td><td>{{ $link->currency }} {{ $link->amount ?: 'Flexible' }}</td><td>{{ $link->status }}</td></tr>
+<tr><td>{{ $link->title }}</td><td>{{ $link->merchant?->business_name ?: $link->merchant?->name }}</td><td>{{ $link->merchantAccount?->name ?? 'Legacy link' }}</td><td>{{ $link->currency }} {{ $link->amount ?: 'Flexible' }}</td><td>{{ $link->status }}</td></tr>
 @empty
-<tr><td colspan="4">No payment links yet.</td></tr>
+<tr><td colspan="5">No payment links yet.</td></tr>
 @endforelse
 </tbody></table></div></section>
 <section class="all-transactions-card"><div class="dashboard-heading"><h2>Recent API requests</h2><a href="{{ route('admin.activity') }}">View all</a></div><div class="transaction-table-wrap"><table class="transaction-table"><thead><tr><th>Developer</th><th>Method</th><th>Path</th><th>Result</th><th>Date</th></tr></thead><tbody>

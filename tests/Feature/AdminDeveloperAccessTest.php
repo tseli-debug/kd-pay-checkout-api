@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ApiToken;
+use App\Models\MerchantAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -135,8 +136,9 @@ class AdminDeveloperAccessTest extends TestCase
         $token = $this->postJson('/api/v1/oauth/token', [
             'grant_type' => 'client_credentials', 'client_id' => $client->client_id, 'client_secret' => $secret,
         ])->json('access_token');
+        $account = MerchantAccount::factory()->for($merchant, 'merchant')->create();
 
-        $this->withToken($token)->postJson('/api/v1/payment-links', ['title' => 'API sale', 'amount' => '10.00'])
+        $this->withToken($token)->postJson('/api/v1/payment-links', ['title' => 'API sale', 'amount' => '10.00', 'merchant_account_id' => $account->id])
             ->assertCreated();
 
         $this->assertDatabaseHas('api_request_logs', [

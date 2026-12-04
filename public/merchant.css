@@ -533,3 +533,108 @@ button, input { font: inherit; }
     .withdrawals-content { min-height: calc(100vh - 56px); }
     .withdrawal-filters { grid-template-columns: 1fr 1fr; }
 }
+
+.credentials-page { max-width: 1120px; margin: 0 auto; }
+.credentials-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 26px; }
+.credentials-eyebrow, .credential-panel-kicker, .credential-client-label { color: #5278ad; font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+.credentials-heading h1 { margin: 8px 0 5px; color: #14284f; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.04em; }
+.credentials-heading p { margin: 0; color: #728198; font-size: 13px; line-height: 1.55; }
+.credentials-heading-mark { width: 52px; height: 52px; display: grid; flex: 0 0 auto; place-items: center; border: 1px solid #dbe8fa; border-radius: 14px; background: #eaf3ff; color: #286bd1; font-size: 20px; font-weight: 800; }
+.credential-secret-panel { margin-bottom: 20px; padding: 24px; border: 1px solid #24477b; border-radius: 16px; background: linear-gradient(125deg, #10244e, #173c76); color: #fff; box-shadow: 0 14px 32px rgba(16, 36, 78, .15); }
+.credential-secret-heading { display: flex; align-items: flex-start; gap: 14px; }
+.credential-secret-icon { width: 38px; height: 38px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 10px; background: rgba(255,255,255,.12); color: #b9d8ff; font-size: 20px; }
+.credential-secret-panel .credential-panel-kicker { color: #a9cdfb; }
+.credential-secret-panel h2 { margin: 5px 0 4px; color: #fff; font-size: 21px; letter-spacing: -.025em; }
+.credential-secret-heading p { margin: 0; color: #cbd9ed; font-size: 12px; line-height: 1.55; }
+.credential-secret-fields { display: grid; gap: 12px; margin-top: 22px; }
+.credential-copy-field > span { display: block; margin-bottom: 7px; color: #bad0ed; font-size: 11px; font-weight: 700; }
+.credential-copy-field > div { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 9px; background: rgba(255,255,255,.09); }
+.credential-copy-field code, .credential-client-id code { min-width: 0; flex: 1; overflow-wrap: anywhere; font-family: Consolas, monospace; font-size: 12px; line-height: 1.6; user-select: all; }
+.credential-copy-field code { color: #fff; }
+.credential-copy-button { min-height: 32px; flex: 0 0 auto; padding: 0 12px; border: 1px solid #d8e5f5; border-radius: 6px; background: #fff; color: #163861; font-size: 11px; font-weight: 700; cursor: pointer; }
+.credential-copy-button:hover { background: #eaf3ff; }
+.credential-copy-button:focus-visible, .credential-revoke summary:focus-visible, .credential-revoke button:focus-visible { outline: 3px solid #8cbcff; outline-offset: 2px; }
+.credential-secret-note { margin: 15px 0 0; color: #b7cbe7; font-size: 11px; line-height: 1.5; }
+.credentials-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr); gap: 18px; align-items: start; }
+.credential-panel { min-width: 0; padding: 22px; border: 1px solid #e4eaf3; border-radius: 14px; background: #fff; box-shadow: 0 6px 24px rgba(24, 47, 83, .04); }
+.credential-panel h2 { margin: 5px 0 5px; color: #1c3154; font-size: 19px; letter-spacing: -.025em; }
+.credential-panel p { color: #75849a; font-size: 12px; line-height: 1.55; }
+.credential-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 17px; border-bottom: 1px solid #edf1f6; }
+.credential-panel-heading p { margin: 0; }
+.credential-count { min-width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: #edf4ff; color: #2d67ae; font-size: 12px; font-weight: 800; }
+.credential-client-list { display: grid; gap: 12px; padding-top: 17px; }
+.credential-client { min-width: 0; padding: 16px; border: 1px solid #e7edf5; border-radius: 10px; background: #fbfcff; }
+.credential-client-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.credential-client-top > div { min-width: 0; flex: 1; }
+.credential-client-label { color: #8190a5; font-size: 9px; }
+.credential-client-id { min-width: 0; display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.credential-client-id code { color: #243c64; }
+.credential-client-id .credential-copy-button { min-height: 29px; border-color: #dbe5f2; font-size: 10px; }
+.credential-state { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+.credential-state.is-active { background: #e1f5eb; color: #237650; }
+.credential-state.is-revoked { background: #eef1f5; color: #778393; }
+.credential-client-footer { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; margin-top: 13px; padding-top: 12px; border-top: 1px solid #ebeff5; color: #8a97a9; font-size: 11px; }
+.credential-revoke summary { color: #b14b55; font-size: 11px; font-weight: 700; cursor: pointer; }
+.credential-revoke[open] { grid-column: 1 / -1; }
+.credential-revoke form { margin-top: 12px; padding: 14px; border: 1px solid #f1d9dc; border-radius: 9px; background: #fff8f8; }
+.credential-revoke form p { margin: 0 0 10px; color: #8b5b62; }
+.credential-revoke label, .credential-create label { display: block; margin-bottom: 7px; color: #425572; font-size: 11px; font-weight: 700; }
+.credential-revoke-actions { display: flex; gap: 9px; }
+.credential-revoke input, .credential-create input { min-width: 0; min-height: 41px; padding: 0 12px; border: 1px solid #dce5f1; border-radius: 7px; background: #fff; color: #263852; font-size: 13px; }
+.credential-revoke input { flex: 1; }
+.credential-revoke button { padding: 0 14px; border: 0; border-radius: 7px; background: #ad3e4a; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
+.credential-revoke button:hover { background: #922b37; }
+.credential-empty { padding: 34px 16px; text-align: center; }
+.credential-empty > span { color: #8eb5e9; font-size: 34px; }
+.credential-empty h3 { margin: 8px 0 3px; color: #2a3f61; font-size: 15px; }
+.credential-empty p { margin: 0; }
+.credentials-side { display: grid; gap: 18px; }
+.credential-create > p { margin: 0 0 20px; }
+.credential-create input { width: 100%; }
+.credential-create input:focus, .credential-revoke input:focus { outline: 0; border-color: #76a7e8; box-shadow: 0 0 0 3px rgba(40,116,232,.12); }
+.credential-create .button { width: 100%; margin-top: 12px; font-size: 12px; }
+.credential-quickstart ol { display: grid; gap: 0; margin: 15px 0 0; padding: 0; list-style: none; }
+.credential-quickstart li { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; border-top: 1px solid #edf1f6; }
+.credential-quickstart li > span { color: #8aa9d0; font-size: 12px; font-weight: 800; }
+.credential-quickstart li > div { min-width: 0; }
+.credential-quickstart li strong, .credential-quickstart li code { display: block; }
+.credential-quickstart li strong { margin-bottom: 5px; color: #2b4164; font-size: 12px; }
+.credential-quickstart li code { color: #2e6ec0; font-family: Consolas, monospace; font-size: 11px; overflow-wrap: anywhere; }
+.credential-quickstart li a { color: #2e6ec0; font-size: 11px; font-weight: 700; text-decoration: underline; }
+.credential-quickstart li p { margin: 5px 0 0; font-size: 11px; }
+.credential-quickstart .credential-quickstart-note { margin: 5px 0 0; padding: 13px; border-radius: 8px; background: #f2f7fd; color: #5d7492; font-size: 11px; }
+.credential-quickstart-note code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .credentials-layout { grid-template-columns: 1fr; } .credentials-side { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .credentials-heading { margin-bottom: 20px; } .credentials-heading-mark { display: none; } .credential-secret-panel, .credential-panel { padding: 17px; } .credentials-side { grid-template-columns: 1fr; } .credential-client-top { flex-wrap: wrap; } .credential-state { order: -1; } .credential-revoke-actions { flex-direction: column; } .credential-revoke button { min-height: 40px; } }
+
+.merchant-accounts-page { max-width: 1120px; margin: 0 auto; }
+.merchant-accounts-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, .85fr); align-items: start; gap: 18px; }
+.merchant-account-list { display: grid; gap: 12px; padding-top: 18px; }
+.merchant-account-card { min-width: 0; padding: 18px; border: 1px solid #e5ebf4; border-radius: 11px; background: #fbfcff; }
+.merchant-account-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.merchant-account-top h3 { margin: 0 0 4px; color: #1d3355; font-size: 15px; }
+.merchant-account-top p { margin: 0; color: #77879d; font-size: 11px; }
+.merchant-account-status { flex: 0 0 auto; padding: 6px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+.merchant-account-status.is-pending { background: #fff0d4; color: #8b6115; }
+.merchant-account-status.is-verified { background: #def4e8; color: #237650; }
+.merchant-account-details { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 17px; padding-top: 14px; border-top: 1px solid #e8edf4; }
+.merchant-account-details div { display: grid; gap: 4px; }
+.merchant-account-details span { color: #8999ae; font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.merchant-account-details strong { color: #304564; font-size: 12px; overflow-wrap: anywhere; }
+.merchant-account-note { margin: 15px 0 0; padding: 11px 12px; border-radius: 7px; background: #edf4fc; color: #5a7291; font-size: 11px; line-height: 1.5; }
+.merchant-account-create > p { margin: 0 0 17px; }
+.merchant-account-form { display: grid; gap: 8px; }
+.merchant-account-form label { margin-top: 6px; color: #435674; font-size: 11px; font-weight: 700; }
+.merchant-account-form input, .merchant-account-form select { width: 100%; min-height: 41px; padding: 0 12px; border: 1px solid #dce5f1; border-radius: 7px; background: #fff; color: #263852; font: inherit; font-size: 13px; }
+.merchant-account-form input[readonly] { background: #f2f6fb; color: #506884; }
+.merchant-account-form input:focus, .merchant-account-form select:focus { outline: 0; border-color: #76a7e8; box-shadow: 0 0 0 3px rgba(40,116,232,.12); }
+.merchant-account-form .button { margin-top: 12px; }
+.merchant-account-create .merchant-account-create-note { margin: 14px 0 0; font-size: 11px; }
+.merchant-account-verify { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: 17px; padding-top: 14px; border-top: 1px solid #e8edf4; }
+.merchant-account-verify label { display: flex; align-items: center; gap: 8px; color: #435674; font-size: 11px; }
+.merchant-account-verify input { accent-color: #2874e8; }
+.payment-link-submit { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.payment-link-submit a { color: #286bd1; font-size: 12px; font-weight: 700; }
+.payment-link-submit .button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+@media (max-width: 900px) { .merchant-accounts-layout { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .merchant-account-top { flex-direction: column; } .merchant-account-verify { align-items: flex-start; flex-direction: column; } }

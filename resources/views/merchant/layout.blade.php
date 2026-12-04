@@ -8,11 +8,13 @@
         @if (auth()->user()->isAdmin())
         <a class="{{ request()->routeIs('admin.dashboard') || request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Admin dashboard</a>
         <a class="{{ request()->routeIs('admin.links') ? 'active' : '' }}" href="{{ route('admin.links') }}">Payment links</a>
+        <a class="{{ request()->routeIs('admin.merchant-accounts') ? 'active' : '' }}" href="{{ route('admin.merchant-accounts') }}">Merchant accounts</a>
         <a class="{{ request()->routeIs('admin.activity') ? 'active' : '' }}" href="{{ route('admin.activity') }}">API activity</a>
         @else
         <a class="{{ request()->routeIs('developer.dashboard') || request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('developer.dashboard') }}">Dashboard</a>
         <a class="{{ request()->routeIs('merchant.transactions', 'developer.transactions') ? 'active' : '' }}" href="{{ route('developer.transactions') }}">Transactions</a>
         <a class="{{ request()->routeIs('merchant.links', 'developer.links') ? 'active' : '' }}" href="{{ route('developer.links') }}">Payment Links</a>
+        <a class="{{ request()->routeIs('developer.merchant-accounts') ? 'active' : '' }}" href="{{ route('developer.merchant-accounts') }}">Merchant accounts</a>
         <a class="{{ request()->routeIs('developer.credentials') ? 'active' : '' }}" href="{{ route('developer.credentials') }}">API credentials</a>
         <a class="{{ request()->routeIs('merchant.withdrawals', 'developer.withdrawals') ? 'active' : '' }}" href="{{ route('developer.withdrawals') }}">Withdrawals</a>
         <a class="{{ request()->routeIs('merchant.settings', 'developer.settings') ? 'active' : '' }}" href="{{ route('developer.settings') }}">Settings</a>

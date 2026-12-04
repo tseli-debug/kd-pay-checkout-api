@@ -21,7 +21,7 @@ class CheckoutController extends Controller
     public function show(string $publicId): JsonResponse
     {
         $link = PaymentLink::query()
-            ->with('merchant')
+            ->with(['merchant', 'merchantAccount'])
             ->where('public_id', $publicId)
             ->first();
 
@@ -33,11 +33,13 @@ class CheckoutController extends Controller
             return response()->json(['message' => 'This payment link has expired.'], 410);
         }
 
+        $account = $link->merchantAccount;
         $paymentMethods = collect(config('kdpay.providers'))
+            ->filter(fn (array $provider, string $code): bool => $account === null || $code === $account->provider)
             ->map(fn (array $provider, string $code) => [
                 'code' => $code,
                 'name' => $provider['name'],
-                'available' => $provider['enabled'],
+                'available' => $provider['enabled'] && ($account === null || ($account->is_active && $account->verified_at !== null)),
                 'type' => $provider['type'] ?? 'online',
                 'country' => $provider['country'] ?? null,
             ])
@@ -47,14 +49,22 @@ class CheckoutController extends Controller
             'data' => [
                 'id' => $link->public_id,
                 'merchant' => [
-                    'name' => $link->merchant->business_name ?: $link->merchant->name,
+                    'name' => $account?->name ?? ($link->merchant->business_name ?: $link->merchant->name),
                 ],
                 'title' => $link->title,
                 'description' => $link->description,
                 'amount' => $link->amount,
                 'currency' => $link->currency,
+                'merchant_account' => $account === null ? null : [
+                    'country_code' => $account->country_code,
+                    'provider' => $account->provider,
+                    'verified' => $account->verified_at !== null,
+                ],
                 'expires_at' => $link->expires_at?->toISOString(),
-                'mobile_money_countries' => config('kdpay.mobile_money_countries'),
+                'mobile_money_countries' => $account === null
+                    ? config('kdpay.mobile_money_countries')
+                    : collect(config('kdpay.mobile_money_countries'))
+                        ->where('code', $account->country_code)->values()->all(),
                 'payment_methods' => $paymentMethods,
             ],
         ]);
@@ -62,7 +72,7 @@ class CheckoutController extends Controller
 
     public function initiate(Request $request, string $publicId): JsonResponse
     {
-        $link = PaymentLink::query()
+        $link = PaymentLink::query()->with('merchantAccount')
             ->where('public_id', $publicId)
             ->where('status', 'active')
             ->first();
@@ -76,7 +86,7 @@ class CheckoutController extends Controller
         }
 
         $validated = $request->validate([
-            'provider' => ['required', 'in:mpesa,paypal,ecocash'],
+            'provider' => ['required', 'in:mpesa,paypal,ecocash,airtel_money,mtn_momo,orange_money'],
             'phone' => ['required_if:provider,mpesa,ecocash', 'nullable', 'string', 'regex:/^\\+?[0-9]{10,14}$/'],
             'amount' => $link->amount === null
                 ? ['required', 'decimal:0,2', 'min:0.01', 'max:9999999999.99']
@@ -84,6 +94,15 @@ class CheckoutController extends Controller
         ]);
 
         $amount = $link->amount ?? (float) ($validated['amount'] ?? 0);
+
+        if ($link->merchantAccount !== null) {
+            if ($validated['provider'] !== $link->merchantAccount->provider) {
+                return response()->json(['code' => 'payment_provider_not_allowed', 'message' => 'This payment link uses a different provider.'], 422);
+            }
+            if (! $link->merchantAccount->is_active || $link->merchantAccount->verified_at === null) {
+                return response()->json(['code' => 'merchant_account_pending_verification', 'message' => 'This merchant account is not verified for payments.'], 503);
+            }
+        }
 
         if ($validated['provider'] === 'paypal') {
             return $this->initiatePaypal($link, $amount);
@@ -105,7 +124,7 @@ class CheckoutController extends Controller
 
         $apiKey = (string) config('kdpay.mpesa.api_key');
         $publicKey = (string) config('kdpay.mpesa.public_key');
-        $serviceProviderCode = (string) config('kdpay.mpesa.service_provider_code');
+        $serviceProviderCode = (string) ($link->merchantAccount?->short_code ?? config('kdpay.mpesa.service_provider_code'));
 
         if ($apiKey === '' || $publicKey === '' || $serviceProviderCode === '') {
             return response()->json([
@@ -187,6 +206,7 @@ class CheckoutController extends Controller
         $callbackUrl = rtrim($callbackBaseUrl, '/').'/'.rawurlencode($callbackToken);
         $transaction = $link->transactions()->create([
             'merchant_id' => $link->merchant_id,
+            'merchant_account_id' => $link->merchant_account_id,
             'reference' => $reference,
             'provider' => 'mpesa',
             'customer_phone' => $phone,
@@ -396,6 +416,7 @@ class CheckoutController extends Controller
             .'/api/v1/checkout/'.$link->public_id.'/paypal/cancel?reference='.$reference;
         $transaction = $link->transactions()->create([
             'merchant_id' => $link->merchant_id,
+            'merchant_account_id' => $link->merchant_account_id,
             'reference' => $reference,
             'provider' => 'paypal',
             'amount' => $amount,

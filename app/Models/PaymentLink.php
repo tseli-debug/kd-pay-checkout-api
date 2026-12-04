@@ -10,6 +10,7 @@ class PaymentLink extends Model
 {
     protected $fillable = [
         'merchant_id',
+        'merchant_account_id',
         'public_id',
         'title',
         'description',
@@ -32,6 +33,11 @@ class PaymentLink extends Model
     public function merchant(): BelongsTo
     {
         return $this->belongsTo(User::class, 'merchant_id');
+    }
+
+    public function merchantAccount(): BelongsTo
+    {
+        return $this->belongsTo(MerchantAccount::class);
     }
 
     public function transactions(): HasMany

@@ -33,6 +33,11 @@ class User extends Authenticatable
         return $this->hasMany(ApiClient::class, 'merchant_id');
     }
 
+    public function merchantAccounts(): HasMany
+    {
+        return $this->hasMany(MerchantAccount::class, 'merchant_id');
+    }
+
     public function paymentLinks(): HasMany
     {
         return $this->hasMany(PaymentLink::class, 'merchant_id');

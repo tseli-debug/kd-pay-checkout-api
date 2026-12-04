@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\MerchantAccount;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -149,13 +150,28 @@ class MerchantPortalTest extends TestCase
     public function test_merchant_can_create_a_payment_link(): void
     {
         $merchant = User::factory()->create(['is_active' => true]);
+        $account = MerchantAccount::factory()->for($merchant, 'merchant')->create();
 
         $this->actingAs($merchant)->post('/payment-links', [
-            'title' => 'Example payment', 'amount' => '12.50', 'currency' => 'LSL',
+            'title' => 'Example payment', 'amount' => '12.50', 'payment_destination' => 'account-'.$account->id,
         ])->assertRedirect(route('developer.links'));
 
         $this->assertDatabaseHas('payment_links', [
-            'merchant_id' => $merchant->id, 'title' => 'Example payment', 'amount' => '12.50', 'status' => 'active',
+            'merchant_id' => $merchant->id, 'merchant_account_id' => $account->id, 'title' => 'Example payment', 'amount' => '12.50', 'currency' => 'LSL', 'status' => 'active',
+        ]);
+    }
+
+    public function test_merchant_can_still_create_a_paypal_usd_link_without_a_short_code(): void
+    {
+        $merchant = User::factory()->create();
+
+        $this->actingAs($merchant)->post('/payment-links', [
+            'title' => 'PayPal payment', 'amount' => '12.50', 'payment_destination' => 'paypal',
+        ])->assertRedirect(route('developer.links'));
+
+        $this->assertDatabaseHas('payment_links', [
+            'merchant_id' => $merchant->id, 'merchant_account_id' => null,
+            'title' => 'PayPal payment', 'currency' => 'USD',
         ]);
     }
 

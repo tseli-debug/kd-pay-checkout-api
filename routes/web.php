@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminInvitationController;
+use App\Http\Controllers\AdminMerchantAccountController;
 use App\Http\Controllers\AdminRegistrationController;
 use App\Http\Controllers\DeveloperCredentialController;
+use App\Http\Controllers\MerchantAccountController;
 use App\Http\Controllers\MerchantPasswordController;
 use App\Http\Controllers\MerchantPortalController;
 use App\Http\Controllers\MerchantRegistrationController;
@@ -50,6 +52,8 @@ Route::middleware(['auth', EnsureMerchantIsActive::class])->group(function () {
     Route::get('/admin', [AdminDashboardController::class, 'index'])->middleware(EnsureUserRole::class.':admin')->name('admin.dashboard');
     Route::get('/admin/activity', [AdminDashboardController::class, 'activity'])->middleware(EnsureUserRole::class.':admin')->name('admin.activity');
     Route::get('/admin/payment-links', [AdminDashboardController::class, 'links'])->middleware(EnsureUserRole::class.':admin')->name('admin.links');
+    Route::get('/admin/merchant-accounts', [AdminMerchantAccountController::class, 'index'])->middleware(EnsureUserRole::class.':admin')->name('admin.merchant-accounts');
+    Route::post('/admin/merchant-accounts/{account}/verify', [AdminMerchantAccountController::class, 'verify'])->middleware(EnsureUserRole::class.':admin')->name('admin.merchant-accounts.verify');
     Route::post('/admin/invitations', [AdminInvitationController::class, 'store'])->middleware([EnsureUserRole::class.':admin', 'throttle:5,1'])->name('admin.invitations.store');
 
     Route::middleware(EnsureUserRole::class.':developer')->group(function () {
@@ -65,6 +69,8 @@ Route::middleware(['auth', EnsureMerchantIsActive::class])->group(function () {
             Route::get('/transactions', [MerchantPortalController::class, 'transactions'])->name('developer.transactions');
             Route::get('/payment-links', [MerchantPortalController::class, 'links'])->name('developer.links');
             Route::post('/payment-links', [MerchantPortalController::class, 'storeLink'])->name('developer.links.store');
+            Route::get('/merchant-accounts', [MerchantAccountController::class, 'index'])->name('developer.merchant-accounts');
+            Route::post('/merchant-accounts', [MerchantAccountController::class, 'store'])->middleware('throttle:10,1')->name('developer.merchant-accounts.store');
             Route::get('/settings', [MerchantPortalController::class, 'settings'])->name('developer.settings');
             Route::patch('/settings', [MerchantPortalController::class, 'updateSettings'])->name('developer.settings.update');
             Route::get('/withdrawals', [MerchantPortalController::class, 'withdrawals'])->name('developer.withdrawals');

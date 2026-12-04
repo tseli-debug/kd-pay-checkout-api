@@ -42,6 +42,7 @@ class TransactionController extends Controller
         return [
             'reference' => $transaction->reference,
             'payment_link_id' => $transaction->paymentLink?->public_id,
+            'merchant_account_id' => $transaction->merchant_account_id,
             'provider' => $transaction->provider,
             'provider_reference' => $transaction->provider_reference,
             'customer_phone' => $transaction->customer_phone,

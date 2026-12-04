@@ -18,7 +18,7 @@ class AdminDashboardController extends Controller
             'merchant_id' => ['nullable', 'integer', 'exists:users,id'],
             'status' => ['nullable', 'in:initiated,completed,paid,failed,cancelled,refunded,reversed'],
         ]);
-        $transactions = PaymentTransaction::query()->with('merchant');
+        $transactions = PaymentTransaction::query()->with(['merchant', 'merchantAccount']);
 
         if (! empty($filters['merchant_id'])) {
             $transactions->where('merchant_id', $filters['merchant_id']);
@@ -42,7 +42,7 @@ class AdminDashboardController extends Controller
             'merchants' => User::query()->where('role', 'developer')
                 ->withCount(['paymentLinks', 'transactions'])
                 ->orderBy('business_name')->get(),
-            'recentLinks' => PaymentLink::query()->with('merchant')->latest()->limit(10)->get(),
+            'recentLinks' => PaymentLink::query()->with(['merchant', 'merchantAccount'])->latest()->limit(10)->get(),
             'apiRequests' => DB::table('api_request_logs')
                 ->join('users', 'users.id', '=', 'api_request_logs.merchant_id')
                 ->select('api_request_logs.*', 'users.business_name', 'users.name')
@@ -69,7 +69,7 @@ class AdminDashboardController extends Controller
     public function links(): View
     {
         return view('merchant.admin-links', [
-            'links' => PaymentLink::query()->with('merchant')->latest()->paginate(25),
+            'links' => PaymentLink::query()->with(['merchant', 'merchantAccount'])->latest()->paginate(25),
         ]);
     }
 }

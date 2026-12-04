@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CheckoutController;
+use App\Http\Controllers\Api\MerchantAccountController;
 use App\Http\Controllers\Api\PaymentLinkController;
 use App\Http\Controllers\Api\TokenController;
 use App\Http\Controllers\Api\TransactionController;
@@ -22,6 +23,7 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:20,1');
 
     Route::middleware(AuthenticateApiClient::class)->group(function () {
+        Route::get('/merchant-accounts', [MerchantAccountController::class, 'index']);
         Route::delete('/oauth/token', [TokenController::class, 'revoke']);
 
         Route::get('/payment-links', [PaymentLinkController::class, 'index']);

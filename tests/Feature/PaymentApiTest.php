@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ApiToken;
+use App\Models\MerchantAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -30,6 +31,7 @@ class PaymentApiTest extends TestCase
             ->assertJsonPath('expires_in', 3600);
 
         $accessToken = $tokenResponse->json('access_token');
+        $account = MerchantAccount::factory()->for($merchant, 'merchant')->create();
         $this->assertDatabaseHas('api_tokens', [
             'token_hash' => hash('sha256', $accessToken),
         ]);
@@ -37,6 +39,7 @@ class PaymentApiTest extends TestCase
         $linkResponse = $this->withToken($accessToken)->postJson('/api/v1/payment-links', [
             'title' => 'Wireless Earbuds Pro',
             'amount' => '1299.00',
+            'merchant_account_id' => $account->id,
         ]);
 
         $linkResponse->assertCreated()
@@ -47,6 +50,7 @@ class PaymentApiTest extends TestCase
 
         $this->assertDatabaseHas('payment_links', [
             'merchant_id' => $merchant->id,
+            'merchant_account_id' => $account->id,
             'amount' => '1299.00',
         ]);
     }

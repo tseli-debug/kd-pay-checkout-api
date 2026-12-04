@@ -5,7 +5,13 @@ return [
     'token_lifetime_minutes' => 60,
     'admin_setup_key' => env('KD_PAY_ADMIN_SETUP_KEY'),
     'currency' => 'LSL',
-    'supported_currencies' => ['LSL', 'USD'],
+    'supported_currencies' => ['LSL', 'KES', 'ZAR', 'BWP', 'USD'],
+    'merchant_account_countries' => [
+        'LS' => ['name' => 'Lesotho', 'currency' => 'LSL', 'providers' => ['mpesa']],
+        'KE' => ['name' => 'Kenya', 'currency' => 'KES', 'providers' => ['airtel_money']],
+        'ZA' => ['name' => 'South Africa', 'currency' => 'ZAR', 'providers' => ['mtn_momo']],
+        'BW' => ['name' => 'Botswana', 'currency' => 'BWP', 'providers' => ['orange_money']],
+    ],
     'mobile_money_countries' => [
         ['code' => 'LS', 'name' => 'Lesotho'],
         ['code' => 'KE', 'name' => 'Kenya'],
